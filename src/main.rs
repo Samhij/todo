@@ -1,11 +1,8 @@
 use clap::{Parser, Subcommand};
 use colored::Colorize;
-use directories::ProjectDirs;
 use jiff::ZonedDateTime;
 use jiff::civil::Date;
 use std::error::Error;
-use std::fs;
-use std::path::PathBuf;
 use todo::{Task, Tasks, app_data_file, load_data, save_data};
 
 #[derive(Debug, Parser)]
