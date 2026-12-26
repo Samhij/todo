@@ -281,6 +281,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "samhij-todo-app"
+version = "0.1.0"
+dependencies = [
+ "clap",
+ "colored",
+ "directories",
+ "jiff",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "serde"
 version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -358,18 +370,6 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn",
-]
-
-[[package]]
-name = "todo_cli_app"
-version = "0.1.0"
-dependencies = [
- "clap",
- "colored",
- "directories",
- "jiff",
- "serde",
- "serde_json",
 ]
 
 [[package]]
