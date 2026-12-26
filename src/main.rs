@@ -3,7 +3,7 @@ use colored::Colorize;
 use jiff::ZonedDateTime;
 use jiff::civil::Date;
 use std::error::Error;
-use todo::{Task, Tasks, app_data_file, load_data, save_data};
+use todo_cli_app::{Task, Tasks, app_data_file, load_data, save_data};
 
 #[derive(Debug, Parser)]
 struct Args {
