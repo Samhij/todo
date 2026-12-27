@@ -1,4 +1,4 @@
-use clap::{Parser, Subcommand};
+use clap::{CommandFactory, Parser, Subcommand};
 use colored::Colorize;
 use jiff::ZonedDateTime;
 use jiff::civil::Date;
@@ -6,6 +6,7 @@ use samhij_todo_app::{Task, Tasks, app_data_file, load_data, save_data};
 use std::error::Error;
 
 #[derive(Debug, Parser)]
+#[command(name = "todo", version, author)]
 struct Args {
     #[command(subcommand)]
     operation: Option<Operation>,
@@ -74,8 +75,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
         Operation::Done { ids } => {
             let mut tasks: Tasks = load_data(&data_file)?;
-            let mut i = 1;
-            for task in &mut tasks.tasks {
+            for (i, task) in (1..).zip(tasks.tasks.iter_mut()) {
                 if ids.contains(&i) {
                     task.is_done = !task.is_done;
                     println!(
@@ -84,7 +84,6 @@ fn main() -> Result<(), Box<dyn Error>> {
                         if task.is_done { "done" } else { "not done" }
                     );
                 }
-                i += 1;
             }
             save_data(&data_file, &tasks)?;
         }
@@ -94,7 +93,9 @@ fn main() -> Result<(), Box<dyn Error>> {
             let today = ZonedDateTime::now().date();
 
             if tasks.tasks.is_empty() {
-                return Err("No tasks found, use -h/--help for help".into());
+                println!("{}", "No tasks found".red());
+                Args::command().print_help()?;
+                return Ok(());
             }
 
             for (idx, task) in tasks.tasks.iter().enumerate() {
