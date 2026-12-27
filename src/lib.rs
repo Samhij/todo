@@ -1,3 +1,4 @@
+use anyhow::Result;
 use directories::ProjectDirs;
 use jiff::civil::Date;
 use serde::de::DeserializeOwned;
@@ -50,13 +51,13 @@ pub fn app_data_file(filename: &str) -> Option<PathBuf> {
     Some(path)
 }
 
-pub fn save_data<T: Serialize>(path: &PathBuf, data: &T) -> Result<(), Box<dyn Error>> {
+pub fn save_data<T: Serialize>(path: &PathBuf, data: &T) -> Result<()> {
     let json = serde_json::to_string_pretty(data)?;
     fs::write(path, json)?;
     Ok(())
 }
 
-pub fn load_data<T: DeserializeOwned>(path: &PathBuf) -> Result<T, Box<dyn Error>> {
+pub fn load_data<T: DeserializeOwned>(path: &PathBuf) -> Result<T> {
     let json = fs::read_to_string(path)?;
     let data = serde_json::from_str(&json)?;
     Ok(data)

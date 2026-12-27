@@ -1,6 +1,6 @@
 [package]
 name = "samhij-todo-app"
-version = "0.1.5"
+version = "0.1.6"
 edition = "2024"
 
 description = "A simple CLI todo app"
@@ -22,3 +22,4 @@ serde_json = "1.0.157"
 directories = "6.0.0"
 jiff = { version = "1.1.1", features = ["serde"] }
 colored = "3.1.1"
+anyhow = "1.0.105"

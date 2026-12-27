@@ -1,3 +1,4 @@
+use anyhow::{Result, anyhow};
 use clap::{CommandFactory, Parser, Subcommand};
 use colored::Colorize;
 use jiff::ZonedDateTime;
@@ -5,7 +6,6 @@ use jiff::civil::Date;
 use samhij_todo_app::{
     HasVerbose, Task, Tasks, app_data_file, load_data, save_data, verbose_print,
 };
-use std::error::Error;
 
 #[derive(Debug, Parser)]
 #[command(name = "todo", version, author)]
@@ -59,13 +59,13 @@ enum Operation {
     List,
 }
 
-fn main() -> Result<(), Box<dyn Error>> {
+fn main() -> Result<()> {
     let mut args = Args::parse();
     let operation = args.operation.take().unwrap_or(Operation::List);
 
     let data_file = match app_data_file("tasks.json") {
         Some(data_file) => data_file,
-        None => return Err("Unable to read data file".into()),
+        None => return Err(anyhow!("Unable to read data file")),
     };
 
     match operation {
