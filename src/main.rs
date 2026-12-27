@@ -2,7 +2,9 @@ use clap::{CommandFactory, Parser, Subcommand};
 use colored::Colorize;
 use jiff::ZonedDateTime;
 use jiff::civil::Date;
-use samhij_todo_app::{Task, Tasks, app_data_file, load_data, save_data};
+use samhij_todo_app::{
+    HasVerbose, Task, Tasks, app_data_file, load_data, save_data, verbose_print,
+};
 use std::error::Error;
 
 #[derive(Debug, Parser)]
@@ -10,6 +12,15 @@ use std::error::Error;
 struct Args {
     #[command(subcommand)]
     operation: Option<Operation>,
+
+    #[arg(short, long)]
+    verbose: bool,
+}
+
+impl HasVerbose for Args {
+    fn is_verbose(&self) -> bool {
+        self.verbose
+    }
 }
 
 #[derive(Debug, Subcommand)]
@@ -32,17 +43,25 @@ enum Operation {
     },
     /// Mark tasks as done by their numeric IDs.
     Done {
-        /// IDs of the tasks to mark complete.
+        /// IDs of the tasks to mark as done.
         #[arg(required = true)]
         ids: Vec<u32>,
     },
+    /// Mark tasks as undone by their numeric IDs.
+    Undone {
+        /// IDs of the tasks to mark as undone
+        #[arg(required = true)]
+        ids: Vec<u32>,
+    },
+    /// Clear tasks that are marked as done.
+    Clear,
     /// List all tasks.
     List,
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
-    let args = Args::parse();
-    let operation = args.operation.unwrap_or(Operation::List);
+    let mut args = Args::parse();
+    let operation = args.operation.take().unwrap_or(Operation::List);
 
     let data_file = match app_data_file("tasks.json") {
         Some(data_file) => data_file,
@@ -53,7 +72,9 @@ fn main() -> Result<(), Box<dyn Error>> {
         Operation::Add { names, due } => {
             let mut tasks: Tasks = load_data(&data_file)?;
             for name in names {
-                println!("Adding task \"{}\"", name);
+                if args.verbose {
+                    verbose_print(&args, &format!("Adding task \"{}\"", name));
+                }
                 tasks.tasks.push(Task::new(name, false, due));
             }
             save_data(&data_file, &tasks)?;
@@ -65,7 +86,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             tasks.tasks.retain(|task| {
                 let should_remove = ids.contains(&i);
                 if should_remove {
-                    println!("Removing task \"{}\"", task.name);
+                    verbose_print(&args, &format!("Removing task: \"{}\"", task.name));
                 }
                 i += 1;
                 !should_remove
@@ -73,18 +94,33 @@ fn main() -> Result<(), Box<dyn Error>> {
             save_data(&data_file, &tasks)?;
         }
 
-        Operation::Done { ids } => {
+        ref op @ (Operation::Done { ref ids } | Operation::Undone { ref ids }) => {
+            let is_done = matches!(op, Operation::Done { .. });
             let mut tasks: Tasks = load_data(&data_file)?;
             for (i, task) in (1..).zip(tasks.tasks.iter_mut()) {
                 if ids.contains(&i) {
-                    task.is_done = !task.is_done;
-                    println!(
-                        "Marked task \"{}\" as {}",
-                        task.name,
-                        if task.is_done { "done" } else { "not done" }
-                    );
+                    task.is_done = is_done;
+                    let msg = if is_done {
+                        format!("Done: {}", task.name)
+                    } else {
+                        format!("Marked task \"{}\" as undone", task.name)
+                    };
+                    verbose_print(&args, &msg);
                 }
             }
+            save_data(&data_file, &tasks)?;
+        }
+
+        Operation::Clear => {
+            let mut tasks: Tasks = load_data(&data_file)?;
+            tasks.tasks.retain(|task| {
+                if task.is_done {
+                    verbose_print(&args, &format!("Cleared: {}", task.name));
+                    false
+                } else {
+                    true
+                }
+            });
             save_data(&data_file, &tasks)?;
         }
 

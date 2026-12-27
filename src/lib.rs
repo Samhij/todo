@@ -1,10 +1,10 @@
-use std::error::Error;
-use std::fs;
-use std::path::PathBuf;
 use directories::ProjectDirs;
 use jiff::civil::Date;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
+use std::error::Error;
+use std::fs;
+use std::path::PathBuf;
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Tasks {
@@ -20,7 +20,21 @@ pub struct Task {
 
 impl Task {
     pub fn new(name: String, is_done: bool, due_date: Option<Date>) -> Self {
-        Self { name, is_done, due_date }
+        Self {
+            name,
+            is_done,
+            due_date,
+        }
+    }
+}
+
+pub trait HasVerbose {
+    fn is_verbose(&self) -> bool;
+}
+
+pub fn verbose_print<T: HasVerbose>(args: &T, text: &str) {
+    if args.is_verbose() {
+        println!("{text}");
     }
 }
 
